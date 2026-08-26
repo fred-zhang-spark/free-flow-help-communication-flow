@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FreeFlow · 沟通气氛感知</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Full-screen ambient glow layers -->
+<div id="glow-bg">
+  <div class="glow-layer" id="glow-a"></div>
+  <div class="glow-layer" id="glow-b"></div>
+</div>
+
+<!-- Main stage -->
+<main id="stage">
+
+  <!-- Idle / live center orb -->
+  <section id="center">
+    <div id="orb">
+      <div id="orb-core"></div>
+      <div class="orb-blob" id="orb-blob-a"></div>
+      <div class="orb-blob" id="orb-blob-b"></div>
+    </div>
+    <div id="status-line">
+      <h1 id="app-title">FreeFlow</h1>
+      <p id="status-text">聆听沟通的温度 · A gentle mirror for how we talk</p>
+    </div>
+    <div id="live-info" class="hidden">
+      <span id="session-timer">00:00</span>
+      <span id="vibe-label">平和 · Calm</span>
+    </div>
+    <div id="controls">
+      <button id="btn-start" class="btn-primary">开始 Start</button>
+      <button id="btn-stop" class="btn-danger hidden">结束 End</button>
+    </div>
+    <p id="privacy-note">音频仅实时分析，不做录音存储；仅文字片段发送给 OpenAI 分析。<br>
+      Audio is analyzed live and never recorded; only text snippets are sent to OpenAI.</p>
+  </section>
+
+  <!-- Flag pulse toast -->
+  <div id="flag-toast" class="hidden">
+    <span id="flag-type"></span>
+    <span id="flag-quote"></span>
+  </div>
+
+  <!-- Live transcript ribbon -->
+  <footer id="ribbon" class="hidden">
+    <button id="btn-ribbon-toggle" title="显示/隐藏字幕">﹀</button>
+    <div id="ribbon-text"></div>
+  </footer>
+
+  <!-- Settings gear -->
+  <button id="btn-settings" title="设置 Settings">⚙</button>
+
+  <!-- Build version — bump on every change; if the page shows an older number,
+       the browser is serving stale cache (hard-refresh with Cmd+Shift+R) -->
+  <div id="version">v0.10</div>
+</main>
+
+<!-- Settings panel -->
+<dialog id="settings-panel">
+  <h2>设置 Settings</h2>
+  <label>
+    <span>OpenAI API Key</span>
+    <input type="password" id="set-apikey" placeholder="sk-...">
+    <em class="hint">用于两件事：实时判断对话语气（每几秒一次）和结束后生成回顾报告。
+      在 platform.openai.com/api-keys 创建（以 sk- 开头），只保存在本机浏览器里，
+      仅发送给 OpenAI。不填也能用，但只有音调分析、没有内容理解。</em>
+  </label>
+  <label>
+    <span>识别语言 Recognition language</span>
+    <select id="set-lang">
+      <option value="zh-CN">中文（可混少量英文）</option>
+      <option value="en-US">English</option>
+    </select>
+  </label>
+  <label>
+    <span>识别引擎 Recognition engine</span>
+    <select id="set-asr">
+      <option value="cloud">云端（Chrome / Google，即开即用）</option>
+      <option value="local-small">本地 Whisper small（约 250MB，准确率中等）</option>
+      <option value="local-large">本地 Whisper large-turbo（约 800MB，准确率高）</option>
+    </select>
+    <em class="hint">本地引擎音频完全不离开电脑、不怕网络波动；首次使用需联网下载一次模型（之后缓存离线可用）。字幕按整句出现，无逐字效果。</em>
+  </label>
+  <label>
+    <span>灵敏度 Sensitivity <em id="set-sens-val">1.0</em></span>
+    <input type="range" id="set-sens" min="0.5" max="1.5" step="0.05" value="1.0">
+  </label>
+  <label class="row">
+    <input type="checkbox" id="set-ribbon" checked>
+    <span>显示实时字幕 Show live transcript</span>
+  </label>
+  <label class="row">
+    <input type="checkbox" id="set-speaker" checked>
+    <span>说话人识别 Speaker ID <em class="beta-tag">Beta</em></span>
+  </label>
+  <em class="hint indent">根据对话逻辑和音高线索区分说话人（A/B/C），在字幕和回顾报告中标注。
+    实验功能，音色相近时可能标错。</em>
+  <div class="dialog-actions">
+    <button id="btn-settings-save" class="btn-primary">保存 Save</button>
+    <button id="btn-settings-close">关闭 Close</button>
+  </div>
+</dialog>
+
+<!-- Reflection report -->
+<section id="reflection" class="hidden">
+  <div id="reflection-inner">
+    <h2>沟通回顾 · Reflection</h2>
+    <div id="reflection-loading">
+      <div class="spinner"></div>
+      <p>AI 正在整理这段对话…</p>
+    </div>
+    <div id="reflection-body" class="hidden">
+      <canvas id="timeline-chart" height="120"></canvas>
+      <div id="reflection-content"></div>
+    </div>
+    <div class="dialog-actions">
+      <button id="btn-reflection-close" class="btn-primary">完成 Done</button>
+    </div>
+  </div>
+</section>
+
+<!-- Debug panel (?debug=1) -->
+<aside id="debug" class="hidden">
+  <h3>Debug</h3>
+  <label>acoustic <input type="range" id="dbg-acoustic" min="0" max="100" value="10"></label>
+  <label>content <input type="range" id="dbg-content" min="-100" max="100" value="0"></label>
+  <label class="row"><input type="checkbox" id="dbg-fake"> use fake scores</label>
+  <input type="text" id="dbg-say" placeholder="inject transcript line, Enter">
+  <div id="dbg-readout"></div>
+</aside>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

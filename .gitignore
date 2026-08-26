@@ -1,0 +1,13 @@
+# Local Whisper model weights (~1GB) — fetch with scripts/download-models.sh,
+# or let the app stream them from HuggingFace on first use.
+models/
+
+# OS / editor
+.DS_Store
+
+# Claude Code session config
+.claude/
+
+# scratch
+*.wav
+*.aiff
