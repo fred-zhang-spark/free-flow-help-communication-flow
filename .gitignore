@@ -11,3 +11,6 @@ models/
 # scratch
 *.wav
 *.aiff
+
+# Partner-specific / private materials — never published
+docs/private/
